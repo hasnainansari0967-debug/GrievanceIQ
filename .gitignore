@@ -1,0 +1,5 @@
+.venv/
+_pycache_/
+*.pyc
+grievanceiq.db
+.env

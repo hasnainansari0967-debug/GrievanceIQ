@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div><small>GRIEVANCE INTELLIGENCE PLATFORM</small><h1>Find the cause.<br><span>Prevent the repeat.</span></h1><p>Turn complaint patterns into evidence-led service improvement.</p></div><a class="btn" href="/submit">＋ New complaint</a></section>
+
+<section class="stats">
+    <div>
+        <small>Total complaints</small>
+        <b>{{total}}</b>
+    </div>
+    <div>
+        <small>Open complaints</small>
+        <b>{{open_count}}</b>
+    </div>
+    <div>
+        <small>Resolved complaints</small>
+        <b>{{resolved_count}}</b>
+    </div>
+    <div>
+        <small>Similar groups</small>
+        <b>{{report.total_groups}}</b>
+    </div>
+    <div>
+        <small>Total preventive actions</small>
+        <b>{{total_actions}}</b>
+    </div>
+    <div>
+        <small>Completed actions</small>
+        <b>{{completed_actions}}</b>
+    </div>
+    <div>
+        <small>Pending actions</small>
+        <b>{{pending_actions}}</b>
+    </div>
+    <div>
+        <small>Action completion rate</small>
+        <b>{{action_completion_rate}}%</b>
+    </div>
+</section>
+
+<section class="panel"><h2>Recurring issue intelligence</h2><p class="muted">{{"TF-IDF similarity enabled" if report.sklearn else "Keyword fallback mode"}}</p>
+{% if report.groups %}<div class="cards">{% for g in report.groups %}<article><label>{{g.count}} similar complaints · IDs {{g.ids|join(", ")}}</label><h3>{{g.cause}}<h3><p>
+
+    <b>Risk Level:</b> {{g.risk_level}} Risk
+    | <b>Risk Score:</b> {{g.risk_score}}/100
+</p>
+<p><b>Unresolved Complaints:</b> {{g.open_count}}</p>    
+    
+    <b>Department:</b> {{g.department}} · <b>Location:</b> {{g.location}}</p><p><b>Evidence:</b> {{g.evidence}}</p><div class="action"><b>Suggested investigation</b><p>{{g.action}}</p></div><small class="muted">Possible cause only; verify with service records and staff.</small></article>{% endfor %}</div>{% else %}<p>No repeated patterns yet. Submit complaints or load sample data.</p>{% endif %}</section>
+<section class="panel">
+    <h2>Prevention Action Engine</h2>
+    <p class="muted">Convert recurring complaints into tracked preventive actions.</p>
+
+    <form method="POST" action="/add-action">
+        <label>Complaint IDs</label>
+        <input name="complaint_ids" placeholder="Example: 8, 7, 2, 1" required>
+
+        <label>Department</label>
+        <input name="department" placeholder="Example: IT / Wi-Fi" required>
+
+        <label>Location</label>
+        <input name="location" placeholder="Example: Block A" required>
+
+        <label>Preventive Action</label>
+        <input name="action_title" placeholder="Example: Inspect Wi-Fi access points" required>
+
+        <label>Responsible Person / Team</label>
+        <input name="owner" placeholder="Example: IT Support Team" required>
+
+        <label>Due Date</label>
+        <input type="date" name="due_date" required>
+
+        <button type="submit">Save Preventive Action</button>
+    </form>
+
+    <h3>Tracked Actions</h3>
+
+    {% if actions %}
+        {% for a in actions %}
+            <article class="action">
+                <h3>{{a.action_title}}</h3>
+                <p>Department: {{a.department}} · Location: {{a.location}}</p>
+                <p>Complaint IDs: {{a.complaint_ids}}</p>
+                <p>Responsible: {{a.owner}}</p>
+                <p>Due Date: {{a.due_date}}</p>
+                <p>Status: {{a.status}}</p>
+                <form method="POST" action="/action-status/{{a.id}}">
+    <select name="status">
+        <option value="Pending" {% if a.status == "Pending" %}selected{% endif %}>Pending</option>
+        <option value="In Progress" {% if a.status == "In Progress" %}selected{% endif %}>In Progress</option>
+        <option value="Completed" {% if a.status == "Completed" %}selected{% endif %}>Completed</option>
+    </select>
+
+    <button type="submit">Update Status</button>
+</form>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p>No preventive actions added yet.</p>
+    {% endif %}
+</section>
+<section class="panel"><div class="head"><h2>Recent complaints</h2><a href="/demo-data">Load sample data</a></div>
+{% if complaints %}<div class="scroll"><table><tr><th>ID</th><th>Department</th><th>Location</th><th>Complaint</th><th>Status</th><th>Update</th></tr>{% for c in complaints %}<tr><td>#{{c.id}}</td><td>{{c.department}}</td><td>{{c.location}}</td><td>{{c.description}}</td><td>{{c.status}}</td><td><form method="post" action="/status/{{c.id}}"><select name="status"><option>Open</option><option>In Progress</option><option>Resolved</option></select><button>Save</button></form></td></tr>{% endfor %}</table></div>{% else %}<p>No complaints yet.</p>{% endif %}</section><p class="muted tiny">Sample data is synthetic. Insights are preliminary hypotheses, not verified facts. <a href="/clear">Clear records</a></p>{% endblock %}
