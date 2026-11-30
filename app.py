@@ -35,6 +35,11 @@ def init_db():
         status TEXT DEFAULT 'Pending',
         created_at TEXT NOT NULL)""")
 
+try:
+    init_db()
+except Exception:
+    pass
+
 
 @app.route("/")
 def dashboard():
