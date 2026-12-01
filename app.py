@@ -9,7 +9,7 @@ from flask import (
 
 from intelligence import analyze_complaints
 
-app = Flask(_name_)
+app = Flask(__name__)
 
 secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
