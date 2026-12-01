@@ -11,6 +11,20 @@ except ImportError:
 
 def clean_text(text):
     text = str(text or "").lower()
+
+    # Normalize related electricity complaints
+    pattern = (
+        r"\b(electricity|electric|power|outage|"
+        r"blackout|interrupted|interruption|"
+        r"failure|cuts)\b"
+    )
+
+    text = re.sub(
+        pattern,
+        "powerissue electricity outage failure",
+        text
+    )
+
     return re.sub(r"[^a-z0-9\s]", " ", text).strip()
 
 
@@ -44,7 +58,7 @@ def analyze_complaints(rows):
             for i in range(len(rows))
         ]
 
-    threshold = 0.22
+    threshold = 0.15
     graph = defaultdict(set)
 
     for i in range(len(rows)):
