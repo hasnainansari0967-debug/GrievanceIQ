@@ -176,7 +176,7 @@ def update_action_status(aid):
     return redirect(url_for("dashboard"))
 
 
-@app.route("/demo-data", methods=["GET", "POST"])
+@app.route("/demo-data")
 def demo_data():
     examples = [
         ("Student 01", "IT / Wi-Fi", "Block A", "Wi-Fi disconnects every few minutes in the evening."),
@@ -197,15 +197,20 @@ def demo_data():
     return redirect(url_for("dashboard"))
 
 
-@app.route("/clear", methods=["GET", "POST"])
+@app.post("/clear")
 def clear():
     with db() as c:
         c.execute("DELETE FROM complaints")
         c.execute("DELETE FROM preventive_actions")
+
     flash("All records cleared.", "success")
     return redirect(url_for("dashboard"))
 
 
 if __name__ == "__main__":
     init_db()
-    app.run(debug=os.environ.get("FLASK_DEBUG", "").lower() == "true")
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=False
+    )
